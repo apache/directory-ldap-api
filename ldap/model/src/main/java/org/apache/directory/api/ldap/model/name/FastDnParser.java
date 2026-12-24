@@ -159,10 +159,9 @@ import org.apache.directory.api.util.Strings;
         }
 
         Position pos = new Position();
-        char[] chars = name.toCharArray();
 
         pos.start = 0;
-        pos.length = chars.length;
+        pos.length = name.length();
         StringBuilder sb = new StringBuilder();
 
         while ( true )
@@ -178,7 +177,7 @@ import org.apache.directory.api.util.Strings;
                 break;
             }
 
-            char c = nextChar( chars, pos, true );
+            char c = nextChar( name, pos, true );
 
             switch ( c )
             {
@@ -277,26 +276,25 @@ import org.apache.directory.api.util.Strings;
     {
         StringBuilder sbNormName = new StringBuilder();
         int rdnStart = pos.start;
-        char[] chars = name.toCharArray();
 
         // SPACE*
-        matchSpaces( chars, pos );
+        matchSpaces( name, pos );
 
         // attributeType: ALPHA (ALPHA|DIGIT|HYPEN) | NUMERICOID
-        String type = matchAttributeType( chars, pos );
+        String type = matchAttributeType( name, pos );
 
         // SPACE*
-        matchSpaces( chars, pos );
+        matchSpaces( name, pos );
 
         // EQUALS
-        matchEquals( chars, pos );
+        matchEquals( name, pos );
 
         // SPACE*
-        matchSpaces( chars, pos );
+        matchSpaces( name, pos );
 
         // here we only match "simple" values
         // stops at \ + # " -> Too Complex Exception
-        String upValue = matchValue( chars, pos );
+        String upValue = matchValue( name, pos );
 
         if ( rdn != null )
         {
@@ -406,7 +404,7 @@ import org.apache.directory.api.util.Strings;
      * @param pos the pos
      * @throws LdapInvalidDnException If some invalid chars are found 
      */
-    private static void matchSpaces( char[] name, Position pos ) throws LdapInvalidDnException
+    private static void matchSpaces( String name, Position pos ) throws LdapInvalidDnException
     {
         while ( hasMoreChars( pos ) )
         {
@@ -453,7 +451,7 @@ import org.apache.directory.api.util.Strings;
      * 
      * @throws LdapInvalidDnException the invalid name exception
      */
-    private static String matchAttributeType( char[] name, Position pos ) throws LdapInvalidDnException
+    private static String matchAttributeType( String name, Position pos ) throws LdapInvalidDnException
     {
         char c = nextChar( name, pos, false );
 
@@ -533,7 +531,7 @@ import org.apache.directory.api.util.Strings;
      * 
      * @throws LdapInvalidDnException the invalid name exception
      */
-    private static String matchAttributeTypeDescr( char[] name, Position pos ) throws LdapInvalidDnException
+    private static String matchAttributeTypeDescr( String name, Position pos ) throws LdapInvalidDnException
     {
         int start = pos.start;
 
@@ -559,7 +557,7 @@ import org.apache.directory.api.util.Strings;
                 case ' ':
                 case '=':
                     pos.start--;
-                    return new String( name, start, pos.start - start );
+                    return name.substring( start, pos.start );
 
                 case '.':
                     // occurs for RDNs of form "oid.1.2.3=test"
@@ -572,7 +570,7 @@ import org.apache.directory.api.util.Strings;
             }
         }
 
-        return new String( name, start, pos.start - start );
+        return name.substring( start, pos.start );
     }
 
 
@@ -640,7 +638,7 @@ import org.apache.directory.api.util.Strings;
      * 
      * @throws org.apache.directory.api.ldap.model.exception.LdapInvalidDnException the invalid name exception
      */
-    private static String matchAttributeTypeNumericOid( char[] name, Position pos ) throws LdapInvalidDnException
+    private static String matchAttributeTypeNumericOid( String name, Position pos ) throws LdapInvalidDnException
     {
         int dotCount = 0;
         int start = pos.start;
@@ -711,7 +709,7 @@ import org.apache.directory.api.util.Strings;
 
                     if ( dotCount > 0 )
                     {
-                        return new String( name, start, pos.start - start );
+                        return name.substring( start, pos.start );
                     }
                     else
                     {
@@ -832,7 +830,7 @@ import org.apache.directory.api.util.Strings;
      * 
      * @throws LdapInvalidDnException the invalid name exception
      */
-    private static void matchEquals( char[] name, Position pos ) throws LdapInvalidDnException
+    private static void matchEquals( String name, Position pos ) throws LdapInvalidDnException
     {
         char c = nextChar( name, pos, true );
 
@@ -876,7 +874,7 @@ import org.apache.directory.api.util.Strings;
      * 
      * @throws LdapInvalidDnException the invalid name exception
      */
-    private static String matchValue( char[] name, Position pos ) throws LdapInvalidDnException
+    private static String matchValue( String name, Position pos ) throws LdapInvalidDnException
     {
         int start = pos.start;
         int numTrailingSpaces = 0;
@@ -885,7 +883,7 @@ import org.apache.directory.api.util.Strings;
         {
             if ( !hasMoreChars( pos ) )
             {
-                return new String( name, start, pos.start - numTrailingSpaces - start );
+                return name.substring( start, pos.start - numTrailingSpaces );
             }
 
             char c = nextChar( name, pos, true );
@@ -901,7 +899,7 @@ import org.apache.directory.api.util.Strings;
                 case ',':
                 case ';':
                     pos.start--;
-                    return new String( name, start, pos.start - numTrailingSpaces - start );
+                    return name.substring( start, pos.start - numTrailingSpaces );
 
                 case ' ':
                     numTrailingSpaces++;
@@ -974,7 +972,7 @@ import org.apache.directory.api.util.Strings;
      * @return the character
      * @throws LdapInvalidDnException If no more characters are available
      */
-    private static char nextChar( char[] name, Position pos, boolean increment ) throws LdapInvalidDnException
+    private static char nextChar( String name, Position pos, boolean increment ) throws LdapInvalidDnException
     {
         if ( !hasMoreChars( pos ) )
         {
@@ -982,7 +980,7 @@ import org.apache.directory.api.util.Strings;
                     I18n.err( I18n.ERR_13610_NO_MORE_CHAR_AVAILABLE, pos.start ) );
         }
 
-        char c = name[pos.start];
+        char c = name.charAt( pos.start );
 
         if ( increment )
         {
