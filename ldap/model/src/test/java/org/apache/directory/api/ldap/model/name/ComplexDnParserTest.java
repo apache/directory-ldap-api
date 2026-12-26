@@ -27,8 +27,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.text.ParseException;
 
+import org.apache.directory.api.ldap.model.exception.LdapException;
 import org.apache.directory.api.util.Position;
-import org.apache.directory.api.util.Strings;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -150,8 +150,19 @@ class ComplexDnParserTest {
             e.printStackTrace();
         }
     }
-    
-    
+
+
+    /**
+     * test for a value with escaped separators
+     */
+    @Test
+    void testValueWithEscapedSeparators() throws LdapException
+    {
+        Dn dn = ComplexDnParser.parseDn(  "cn=escaped\\,separator" );
+        assertEquals( dn.getName(),  "cn=escaped\\,separator" );
+    }
+
+
     @Test
     void testParseUTFMB2_00A3() throws ParseException
     {

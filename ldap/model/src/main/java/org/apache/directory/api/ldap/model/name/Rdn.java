@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -547,36 +548,16 @@ public class Rdn implements Cloneable, Externalizable, Iterable<Ava>, Comparable
             return avaList;
         }
         
-        // Insert the AVA in the list, ordered.
-        int pos = 0;
-        boolean found = false;
+        // Insert the AVA in the list, ordered. We use a binary search, which is faster when having less that 50000 RDNs
+        int pos = Collections.binarySearch( avaList, newAva );
         
-        for ( Ava avaElem : avaList )
+        if ( pos >= 0 )
         {
-            int comp = newAva.compareTo( avaElem );
-                
-            if ( comp < 0 )
-            {
-                avaList.add( pos, newAva );
-                found = true;
-                break;
-            }
-            else if ( comp == 0 )
-            {
-                found = true;
-             
-                throw new LdapInvalidDnException( I18n.err( I18n.ERR_13626_INVALID_RDN_DUPLICATE_AVA, avaElem.normType ) );
-            }
-            else 
-            {
-                pos++;
-            }
+            throw new LdapInvalidDnException( I18n.err( I18n.ERR_13626_INVALID_RDN_DUPLICATE_AVA, 
+                avaList.get( pos ).normType ) );
         }
         
-        if ( !found )
-        {
-            avaList.add( newAva );
-        }
+        avaList.add( -pos - 1, newAva );
         
         return avaList;
     }
