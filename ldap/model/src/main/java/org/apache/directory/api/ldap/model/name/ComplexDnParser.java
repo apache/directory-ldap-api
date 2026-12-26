@@ -138,7 +138,41 @@ import static org.apache.directory.api.util.ParserUtil.SPACE;
         return rdnNormStr.toString();
     }
 
-    
+
+    /**
+     * Get the length of the value that starts at the current position. It ends at
+     * the first separator that is not escaped, or at the end of the data.
+     *
+     * @param pos The current position, which is not changed
+     * @return The number of bytes of the value
+     */
+    private static int getValueLength( Position pos )
+    {
+        byte[] bytes = pos.getBytes();
+        int end = pos.start;
+
+        while ( end < pos.length )
+        {
+            byte b = bytes[end];
+
+            if ( ( b == COMMA ) || ( b == SEMI_COLON ) || ( b == PLUS ) )
+            {
+                break;
+            }
+
+            // An escaped byte can't end the value
+            if ( b == ESC ) 
+            {
+                end++;
+            }
+
+            end++;
+        }
+
+        return Math.min( end, pos.length ) - pos.start;
+    }
+
+
     /**
      * Parse a HexString:
      * 
@@ -157,7 +191,7 @@ import static org.apache.directory.api.util.ParserUtil.SPACE;
         
         // The maximum length, divided by two. We allocate a byte array 
         // of this size, just in case
-        int maxLength = ( pos.length - pos.start ) >> 1;
+        int maxLength = getValueLength( pos ) >> 1;
         byte[] result = new byte[maxLength];
                 
         // Keep a track of the first hexPair
@@ -983,7 +1017,7 @@ import static org.apache.directory.api.util.ParserUtil.SPACE;
         boolean noValue = true;
         StringBuilder upValue = new StringBuilder();
 
-        byte[] result = new byte[ pos.length << 1 ];
+        byte[] result = new byte[ getValueLength( pos ) << 1 ];
         int[] bPos = new int[1];
         bPos[0] = 0;
         boolean completed = false;

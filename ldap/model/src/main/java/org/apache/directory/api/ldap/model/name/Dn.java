@@ -108,10 +108,6 @@ public class Dn implements Iterable<Rdn>, Externalizable
     /** the schema manager */
     private transient SchemaManager schemaManager;
     
-    /** Two constants used to trim the DN UpName */
-    private static final boolean LEFT = true;
-    private static final boolean RIGHT = false;
-
     /**
      * An iterator over RDNs
      */
@@ -373,38 +369,6 @@ public class Dn implements Iterable<Rdn>, Externalizable
         }
     }
 
-    
-    /**
-     * Creates a new instance of schema aware Dn, from a byte[] representation of an 
-     * UTF-8 String.
-     * 
-     * @param schemaManager the schema manager
-     * @param bytes The byte[] containing the DN as an UTF-8 encoded value
-     * @throws LdapInvalidDnException If the resulting Dn is invalid
-     */
-    public Dn( SchemaManager schemaManager, byte[] bytes ) throws LdapInvalidDnException
-    {
-        this.schemaManager = schemaManager;
-        
-        // Convert the byte array to a String
-        upName = Strings.utf8ToString( bytes );
-        
-        try
-        {
-            normName = parseInternal( schemaManager, bytes, rdns );
-        }
-        catch ( LdapInvalidDnException e )
-        {
-            if ( schemaManager == null || !schemaManager.isRelaxed() )
-            {
-                throw e;
-            }
-            // Ignore invalid DN formats in relaxed mode.
-            // This is needed to support unbelievably insane
-            // DN formats such as <GUI=abcd...> format used by
-            // Active Directory
-        }
-    }
 
     /**
      * Creates a Dn from a list of Rdns.
@@ -1125,36 +1089,6 @@ public class Dn implements Iterable<Rdn>, Externalizable
 
         return newDn;
     }
-    
-    
-    private String removeUpName( String removedUpName, boolean fromLeft )
-    {
-        int removedSize = removedUpName.length();
-        
-        if ( fromLeft )
-        {
-            for ( int i = removedSize; i < upName.length(); i++ )
-            {
-                if ( upName.charAt( i ) == ',' )
-                {
-                    return upName.substring( i + 1 );
-                }
-            }
-        }
-        else
-        {
-             for ( int i = upName.length() - removedSize; i > 0; i-- )
-             {
-                 if ( upName.charAt( i ) == ',' )
-                 {
-                     return upName.substring( 0, i - 1 );
-                 }
-             }
-        }
-        
-        // Nothing left
-        return Strings.EMPTY_STRING;
-    }
 
 
     /**
@@ -1330,29 +1264,6 @@ public class Dn implements Iterable<Rdn>, Externalizable
         }
     }
 
-
-    /**
-     * Parse a Dn.
-     *
-     * @param schemaManager The SchemaManager
-     * @param bytes, The Dn to be parsed, as a byte[] of UTF-8 encoded chars
-     * @param rdns The list that will contain the RDNs
-     * @return The normalized Dn
-     * @throws LdapInvalidDnException If the Dn is invalid
-     */
-    private static String parseInternal( SchemaManager schemaManager, byte[] bytes, List<Rdn> rdns ) throws LdapInvalidDnException
-    {
-        try
-        {
-            return FastDnParser.parseDn( schemaManager, bytes, rdns );
-        }
-        catch ( TooComplexDnException e )
-        {
-            rdns.clear();
-            
-            return ComplexDnParser.parseDn( schemaManager, bytes, rdns );
-        }
-    }
 
     /**
      * Parse a Dn.

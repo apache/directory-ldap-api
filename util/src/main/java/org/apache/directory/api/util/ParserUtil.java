@@ -281,8 +281,8 @@ public final class ParserUtil
         
         return true;
     }
-    
-    
+
+
     /**
      * Check if a specific character is present at the current position in the string.
      * If the character is found, the position will be moved forward.
@@ -293,6 +293,28 @@ public final class ParserUtil
      * <code>false</code> if the character is not present or if we are at the end of the string.
      */
     public static boolean isMatchChar( byte c, Position pos )
+    {
+        if ( !hasMoreChars( pos ) || ( pos.getByte() != c ) )
+        {
+            return false;
+        }
+        
+        pos.start++;
+        
+        return true;
+    }
+
+
+    /**
+     * Check if a specific character is present at the current position in the string.
+     * If the character is found, the position will be moved forward.
+     * 
+     * @param c The expected character
+     * @param pos The current position in the string
+     * @return <code>true</code> if the character is present at the current position,
+     * <code>false</code> if the character is not present or if we are at the end of the string.
+     */
+    public static boolean isMatchChar( char c, Position pos )
     {
         if ( !hasMoreChars( pos ) || ( pos.getByte() != c ) )
         {

@@ -73,8 +73,8 @@ public class Position
     {
         this.bytes = bytes;
     }
-    
-    
+
+
     /**
      * Get the byte at the current position
      * 
@@ -83,6 +83,17 @@ public class Position
     public byte getByte()
     {
         return bytes[start];
+    }
+
+
+    /**
+     * Get the char at the current position
+     * 
+     * @return the char at the current position
+     */
+    public char getChar()
+    {
+        return text.charAt( start );
     }
     
     
