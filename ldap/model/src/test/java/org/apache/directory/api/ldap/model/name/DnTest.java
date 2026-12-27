@@ -21,6 +21,7 @@ package org.apache.directory.api.ldap.model.name;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import org.apache.directory.api.ldap.model.exception.LdapInvalidDnException;
 import org.apache.directory.api.ldap.model.schema.SchemaManager;
@@ -84,10 +85,10 @@ public class DnTest
     {
         String name = manyRdns( "a=b", 250_000 );
 
-        long t0 = System.currentTimeMillis();
-        assertTimeoutPreemptively( Duration.ofSeconds( 15 ), () -> assertEquals( 250_000, new Dn( name ).size() ) );
-        long t1 = System.currentTimeMillis();
-        System.out.println( "Delta testManySimpleRdns : " + ( t1 - t0 ) );
+        assertThrows( LdapInvalidDnException.class, () ->
+        {
+            new Dn( name ).size();
+        });
     }
 
 
@@ -97,10 +98,10 @@ public class DnTest
     {
         String name = manyRdns( "a=\\,b", 170_000 );
 
-        long t0 = System.currentTimeMillis();
-        assertTimeoutPreemptively( Duration.ofSeconds( 15 ), () -> assertEquals( 170_000, new Dn( name ).size() ) );
-        long t1 = System.currentTimeMillis();
-        System.out.println( "Delta testManyEscapedRdns : " + ( t1 - t0 ) );
+        assertThrows( LdapInvalidDnException.class, () ->
+        {
+            new Dn( name ).size();
+        });
     }
 
 
@@ -110,10 +111,10 @@ public class DnTest
     {
         String name = "a=\\,b," + manyRdns( "a=#6162", 125_000 );
 
-        long t0 = System.currentTimeMillis();
-        assertTimeoutPreemptively( Duration.ofSeconds( 15 ), () -> assertEquals( 125_001, new Dn( name ).size() ) );
-        long t1 = System.currentTimeMillis();
-        System.out.println( "Delta testManyHexRdns : " + ( t1 - t0 ) );
+        assertThrows( LdapInvalidDnException.class, () ->
+        {
+            new Dn( name ).size();
+        });
     }
 
 
