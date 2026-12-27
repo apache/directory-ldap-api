@@ -22,17 +22,14 @@ package org.apache.directory.api.ldap.model.name;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import org.apache.directory.api.ldap.model.exception.LdapInvalidDnException;
 import org.apache.directory.api.ldap.model.schema.SchemaManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
-import java.time.Duration;
-
 /**
- * Test the class Dn
+ * Test the class Dn, and check that we can't have a DN with a length exceeding the imit
  *
  * @author <a href="mailto:dev@directory.apache.org">Apache Directory Project</a>
  */
