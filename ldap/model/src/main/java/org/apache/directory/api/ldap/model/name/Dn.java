@@ -56,6 +56,18 @@ import org.slf4j.LoggerFactory;
  *
  * It represents a position in a hierarchy, in which the root is the last Rdn (Rdn[0]) and the leaf
  * is the first Rdn (Rdn[n]).
+ * 
+ * <pre>
+ * In order to protect the API's user, some limits have been added to what a DN can contain.
+ * Typically, a DN cannot be longer than 8192 bytes, and cannot contain more than 1024 RDNs.
+ * Those limts aren't hard coded: it's possible to bypass them by using those system properties:
+ * <ul>
+ *   <li>org.apache.directory.api.ldap.model.name.maxDnSize: defines the maximum length of a DN. Default to 8192</li>
+ *   <li>org.apache.directory.api.ldap.model.name.maxRdnsCount: defines the maximum number of RDNs a DN can contain. Default to 1024</li>
+ * </ul>
+ * 
+ * Those properties can be passed to the JVM using <code>-D&lt;property name&gt;=&lt;value&gt;</code>
+ * </pre>
  *
  * @author <a href="mailto:dev@directory.apache.org">Apache Directory Project</a>
  */
