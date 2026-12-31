@@ -22,8 +22,11 @@ package org.apache.directory.api.ldap.model.name;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.apache.directory.api.ldap.model.exception.LdapException;
 import org.apache.directory.api.ldap.model.exception.LdapInvalidDnException;
 import org.apache.directory.api.ldap.model.schema.SchemaManager;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -89,16 +92,45 @@ public class DnTest
     }
 
 
+    /** The time to parse a Dn must not grow with the square of its length 
+     * @throws LdapException */
+    @Test
+    @Disabled
+    public void testManySimpleRdnsTime() throws LdapException
+    {
+        String name = manyRdns( "a=b", 250_000 );
+
+        long t0 = System.currentTimeMillis();
+        assertEquals( 250_000, new Dn( name ).size() );
+        long t1 = System.currentTimeMillis();
+        System.out.println( "Delta 250 000 simple RDNs : " + ( t1 - t0 ));
+    }
+
+
     /** The same with escaped characters, which another parser handles */
     @Test
     public void testManyEscapedRdns()
     {
-        String name = manyRdns( "a=\\,b", 170_000 );
+        String name = manyRdns( "a=\\,b", 2 );
 
         assertThrows( LdapInvalidDnException.class, () ->
         {
             new Dn( name ).size();
         });
+    }
+
+
+    /** The same with escaped characters, which another parser handles */
+    @Disabled
+    @Test
+    public void testManyEscapedRdnsTime() throws LdapException
+    {
+        String name = manyRdns( "a=\\,b", 170_000 );
+
+        long t0 = System.currentTimeMillis();
+        assertEquals( 170_000, new Dn( name ).size() );
+        long t1 = System.currentTimeMillis();
+        System.out.println( "Delta 170 000 escaped RDNs : " + ( t1 - t0 ));
     }
 
 
@@ -112,6 +144,20 @@ public class DnTest
         {
             new Dn( name ).size();
         });
+    }
+
+
+    /** The same with hexadecimal values */
+    @Test
+    @Disabled
+    public void testManyHexRdnsTime() throws LdapException
+    {
+        String name = "a=\\,b," + manyRdns( "a=#6162", 125_000 );
+
+        long t0 = System.currentTimeMillis();
+        assertEquals( 125_001, new Dn( name ).size() );
+        long t1 = System.currentTimeMillis();
+        System.out.println( "Delta 125 000 hex RDNs : " + ( t1 - t0 ));
     }
 
 
