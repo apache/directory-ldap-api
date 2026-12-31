@@ -64,7 +64,7 @@ import org.slf4j.LoggerFactory;
  * 
  *  o org.apache.directory.api.ldap.model.name.maxDnSize: defines the maximum length of a DN. Default to 8192
  *  o org.apache.directory.api.ldap.model.name.maxRdnsCount: defines the maximum number of RDNs a DN can contain. Default to 1024
- * <pre>
+ * 
  * Those properties can be passed to the JVM using <code>-D&lt;property name&gt;=&lt;value&gt;</code>
  * </pre>
  *
