@@ -111,7 +111,7 @@ public class DnTest
     @Test
     public void testManyEscapedRdns()
     {
-        String name = manyRdns( "a=\\,b", 2 );
+        String name = manyRdns( "a=\\,b", 125_000 );
 
         assertThrows( LdapInvalidDnException.class, () ->
         {
