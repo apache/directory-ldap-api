@@ -23,7 +23,6 @@ package org.apache.directory.api.ldap.model.message.controls;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.apache.directory.api.ldap.model.message.controls.OpaqueControl;
 import org.apache.directory.api.util.Strings;
 import org.junit.jupiter.api.Test;
 
