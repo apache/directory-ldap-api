@@ -60,12 +60,11 @@ import org.slf4j.LoggerFactory;
  * <pre>
  * In order to protect the API's user, some limits have been added to what a DN can contain.
  * Typically, a DN cannot be longer than 8192 bytes, and cannot contain more than 1024 RDNs.
- * Those limts aren't hard coded: it's possible to bypass them by using those system properties:
- * <ul>
- *   <li>org.apache.directory.api.ldap.model.name.maxDnSize: defines the maximum length of a DN. Default to 8192</li>
- *   <li>org.apache.directory.api.ldap.model.name.maxRdnsCount: defines the maximum number of RDNs a DN can contain. Default to 1024</li>
- * </ul>
+ * Those limits aren't hard coded: it's possible to bypass them by using those system properties:
  * 
+ *  o org.apache.directory.api.ldap.model.name.maxDnSize: defines the maximum length of a DN. Default to 8192
+ *  o org.apache.directory.api.ldap.model.name.maxRdnsCount: defines the maximum number of RDNs a DN can contain. Default to 1024
+ * <pre>
  * Those properties can be passed to the JVM using <code>-D&lt;property name&gt;=&lt;value&gt;</code>
  * </pre>
  *
